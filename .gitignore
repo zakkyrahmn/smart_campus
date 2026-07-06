@@ -1,0 +1,40 @@
+# ─── Application ─────────────────────────────────────────────
+/vendor/
+/node_modules/
+
+# ─── Environment ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Build artifacts ─────────────────────────────────────────
+/public/build/
+/public/hot
+/public/storage
+
+# ─── Laravel generated ───────────────────────────────────────
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/framework/cache/data/
+/storage/framework/sessions/
+/storage/framework/views/
+/storage/logs/
+
+# ─── Test artifacts ──────────────────────────────────────────
+/.phpunit.result.cache
+/.phpunit.cache
+/coverage/
+
+# ─── IDE & OS ─────────────────────────────────────────────────
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# ─── Misc ─────────────────────────────────────────────────────
+*.log
+*.cache
+npm-debug.log*
+yarn-error.log*

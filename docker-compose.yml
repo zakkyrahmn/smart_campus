@@ -1,0 +1,73 @@
+name: smart-campus
+
+services:
+  # ── PHP-FPM Application ──────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smart-campus:latest
+    container_name: smart-campus-app
+    restart: unless-stopped
+    working_dir: /var/www
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+      # Persist uploaded files
+      - storage_data:/var/www/storage/app/public
+    networks:
+      - smart-campus-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ── Nginx Web Server ─────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: smart-campus-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - smart-campus-network
+    depends_on:
+      - app
+
+  # ── MySQL Database ───────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: smart-campus-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-smart_campus}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_USER: ${DB_USERNAME:-smart_campus}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf
+    ports:
+      - "3306:3306"
+    networks:
+      - smart-campus-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  smart-campus-network:
+    driver: bridge
+
+volumes:
+  dbdata:
+    driver: local
+  storage_data:
+    driver: local
